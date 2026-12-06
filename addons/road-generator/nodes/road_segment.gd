@@ -472,7 +472,7 @@ func generate_lane_segments(_debug: bool = false) -> bool:
 			# If the last lane and this one are facing the same way, then they
 			# should be adjacent for lane changing. Which lane (left/right) is
 			# just determiend by which way we are facing.
-			last_ln.connect_side(last_ln.get_path_to(new_ln), RoadLane.SideDir.RIGHT if ln_dir == RoadPoint.LaneDir.FORWARD else RoadLane.SideDir.LEFT)
+			last_ln.connect_side(new_ln, RoadLane.SideDir.RIGHT if ln_dir == RoadPoint.LaneDir.FORWARD else RoadLane.SideDir.LEFT)
 
 		# Assign that it was a success.
 		lanes_added += 1

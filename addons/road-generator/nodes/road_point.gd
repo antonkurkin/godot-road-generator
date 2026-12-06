@@ -1417,7 +1417,7 @@ func connect_segment_lanes() -> void:
 				# TODO: When directionality is made consistent, we should no longer
 				# need to invert the direction assignment here.
 				assert (prior_ln.lane_next_tag[0] == "F" || prior_ln.lane_next_tag[0] == "R")
-				next_ln.connect_sequential(next_ln.get_path_to(prior_ln), RoadLane.MoveDir.FORWARD if prior_ln.lane_next_tag[0] == "F" else RoadLane.MoveDir.BACKWARD)
+				next_ln.connect_sequential(prior_ln, RoadLane.MoveDir.FORWARD if prior_ln.lane_next_tag[0] == "F" else RoadLane.MoveDir.BACKWARD)
 	# ------------------------------------------------------------------------------
 #endregion
 # ------------------------------------------------------------------------------

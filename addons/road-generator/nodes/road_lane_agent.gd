@@ -243,7 +243,7 @@ func _move_along_lane(move_distance: float, update_lane: bool = true) -> Vector3
 	var reached_end := false
 	if check_next_offset > lane_length:
 		while check_next_offset > lane_length: # Target point is past the end of this curve
-			var check_lane = _update_lane.get_node_or_null(_update_lane.lane_next)
+			var check_lane = _update_lane.lane_next_ptr
 			if DEBUG_OUT:
 				print_debug("Agent wrapping to next, path %s vs node %s" % [
 					_update_lane.lane_next, check_lane])
@@ -256,7 +256,7 @@ func _move_along_lane(move_distance: float, update_lane: bool = true) -> Vector3
 			lane_length = _update_lane.curve.get_baked_length()
 	elif check_next_offset < 0.0:
 		while check_next_offset < 0.0:
-			var check_lane = _update_lane.get_node_or_null(_update_lane.lane_prior)
+			var check_lane = _update_lane.lane_prior_ptr
 			if DEBUG_OUT:
 				print_debug("Agent wrapping to prior, path %s vs node %s" % [
 					_update_lane.lane_prior, check_lane])
@@ -283,14 +283,13 @@ func _move_along_lane(move_distance: float, update_lane: bool = true) -> Vector3
 func change_lane(direction: int) -> int:
 	if !direction:
 		return OK
-	var _new_lane = current_lane
+	var _new_lane := current_lane
 	var dec = sign(direction)
 	while direction != 0:
-		var _new_lane_path = _new_lane.lane_right if direction > 0 else _new_lane.lane_left
-		if not _new_lane_path:
+		_new_lane = _new_lane.lane_right_ptr if direction > 0 else _new_lane.lane_left_ptr
+		if not _new_lane:
 			# push_error("No lane to change to in target direction")
 			return FAILED
-		_new_lane = _new_lane.get_node_or_null(_new_lane_path)
 		if not is_instance_valid(_new_lane):
 			push_error("Invalid target lane change nodepath")
 			return FAILED
@@ -309,7 +308,7 @@ func change_lane(direction: int) -> int:
 func close_to_lane_end(proximity: float, move_dir: MoveDir) -> bool:
 	if not is_instance_valid(current_lane) || proximity == 0 || move_dir == MoveDir.STOP:
 		return false
-	var link_test = current_lane.lane_next if move_dir == MoveDir.FORWARD else current_lane.lane_prior
+	var link_test = current_lane.lane_next_ptr if move_dir == MoveDir.FORWARD else current_lane.lane_prior_ptr
 	if link_test:
 		return false
 	var curve: Curve3D = current_lane.curve
@@ -328,15 +327,14 @@ func close_to_lane_end(proximity: float, move_dir: MoveDir) -> bool:
 ## Used for decision to change lanes from transition lanes (as there are no direct connection)
 func find_continued_lane(lane_change_dir: LaneChangeDir, move_dir: MoveDir) -> int:
 	assert(move_dir != MoveDir.STOP && (lane_change_dir == LaneChangeDir.LEFT || lane_change_dir == LaneChangeDir.RIGHT))
-	var _new_lane = current_lane
+	var _new_lane := current_lane
 	var count:int = 0
 	while true:
-		var _new_lane_path = _new_lane.lane_right if lane_change_dir == LaneChangeDir.RIGHT else _new_lane.lane_left
-		_new_lane = _new_lane.get_node_or_null(_new_lane_path)
+		_new_lane = _new_lane.lane_right_ptr if lane_change_dir == LaneChangeDir.RIGHT else _new_lane.lane_left_ptr
 		if not _new_lane:
 			return 0
 		count += lane_change_dir
-		var link_test = _new_lane.lane_next if move_dir == MoveDir.FORWARD else _new_lane.lane_prior
+		var link_test = _new_lane.lane_next_ptr if move_dir == MoveDir.FORWARD else _new_lane.lane_prior_ptr
 		if link_test:
 			return count
 	return 0
@@ -350,8 +348,7 @@ func cars_in_lane(lane_change_dir: LaneChangeDir) -> int:
 		return -1
 	if lane_change_dir == LaneChangeDir.CURRENT:
 		return len(current_lane.get_vehicles())
-	var _lane_path = current_lane.lane_right if lane_change_dir == LaneChangeDir.RIGHT else current_lane.lane_left
-	var _lane:RoadLane = current_lane.get_node_or_null(_lane_path)
+	var _lane := current_lane.lane_right_ptr if lane_change_dir == LaneChangeDir.RIGHT else current_lane.lane_left_ptr
 	if not _lane:
 		return -1;
 	return len(_lane.get_vehicles())

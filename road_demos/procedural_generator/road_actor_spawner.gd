@@ -235,7 +235,7 @@ func _link_despawn_lane(lane: RoadLane, dir: String) -> bool:
 	var diff_vec = lane.curve.get_point_out(0) if move_dir_forward else lane.curve.get_point_in(lane.curve.get_point_count()-1)
 	_despawn_lanes[idx].curve.set_block_signals(false) # will update everything and instantiate geometry (see RoadLane._ready()) after next add_point
 	_despawn_lanes[idx].curve.add_point((lane.get_lane_start() if move_dir_forward else lane.get_lane_end()) - diff_vec.normalized() * 10) # just so it wouldn't be a point
-	_despawn_lanes[idx].connect_sequential(_despawn_lanes[idx].get_path_to(lane), RoadLane.MoveDir.FORWARD if move_dir_forward else RoadLane.MoveDir.BACKWARD)
+	_despawn_lanes[idx].connect_sequential(lane, RoadLane.MoveDir.FORWARD if move_dir_forward else RoadLane.MoveDir.BACKWARD)
 	if DEBUG_OUT:
 		prints(self, "Linked lane", lane, "to despawn lane", _despawn_lanes[idx])
 	_despawn_lane_links.append(lane)
