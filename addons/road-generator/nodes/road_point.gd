@@ -239,10 +239,9 @@ func _exit_tree():
 	# Proactively disconnected any connected road segments, no longer valid.
 	if not is_queued_for_deletion():
 		return
-	if is_instance_valid(prior_seg):
-		prior_seg.queue_free()
-	if is_instance_valid(next_seg):
-		next_seg.queue_free()
+	for segment in [prior_seg, next_seg]:
+		if is_instance_valid(segment):
+			container.remove_segment(segment)
 	if is_instance_valid(container):
 		container.call_deferred("update_edges")
 
